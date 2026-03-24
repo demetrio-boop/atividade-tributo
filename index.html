@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atividade Prática — NFS-e e ISS/ISSQN</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;1,400&display=swap');
+
+  :root {
+    --navy: #1a2744;
+    --navy-light: #253460;
+    --gold: #c9982a;
+    --gold-light: #f0c84a;
+    --cream: #faf8f2;
+    --gray-100: #f4f4f0;
+    --gray-200: #e8e6e0;
+    --gray-500: #888077;
+    --gray-800: #2c2a26;
+    --correct: #1a6b3c;
+    --correct-bg: #e6f4ed;
+    --wrong: #8b1a1a;
+    --wrong-bg: #f9e6e6;
+    --pending: #5a4a1a;
+    --pending-bg: #fdf6e3;
+    --radius: 6px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+    background: var(--cream);
+    color: var(--gray-800);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  /* ── CABEÇALHO ─────────────────────────────────────────────── */
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -60px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(201,152,42,.15);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: 30%;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: rgba(201,152,42,.08);
+  }
+  .header-label {
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: .4rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    max-width: 640px;
+  }
+  header h1 em {
+    font-style: normal;
+    color: var(--gold-light);
+  }
+  .header-meta {
+    margin-top: 1rem;
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: rgba(255,255,255,.65);
+  }
+  .header-meta span { display: flex; align-items: center; gap: .35rem; }
+  .header-meta svg { opacity: .7; }
+
+  /* ── LAYOUT ─────────────────────────────────────────────────── */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── SEÇÕES ─────────────────────────────────────────────────── */
+  section { margin-bottom: 2.4rem; }
+
+  .section-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.15rem;
+    color: var(--navy);
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: .4rem;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+  }
+  .section-title .num {
+    background: var(--navy);
+    color: #fff;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+
+  /* ── BLOCO DE CONTEXTO ──────────────────────────────────────── */
+  .context-box {
+    background: var(--navy);
+    color: #e8e6f2;
+    border-radius: var(--radius);
+    padding: 1.4rem 1.6rem;
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+  .context-box strong { color: var(--gold-light); }
+  .context-box p + p { margin-top: .7rem; }
+
+  /* ── DOCUMENTO NFS-E ─────────────────────────────────────────── */
+  .doc-wrapper {
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 13.5px;
+  }
+  .doc-header {
+    background: var(--navy-light);
+    color: #fff;
+    padding: .7rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    letter-spacing: .06em;
+  }
+  .doc-header strong { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+  .doc-badge {
+    background: var(--gold);
+    color: var(--navy);
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .doc-body { background: #fff; }
+  .doc-section {
+    border-bottom: 1px solid var(--gray-200);
+    padding: .9rem 1rem;
+  }
+  .doc-section:last-child { border-bottom: none; }
+  .doc-section-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--navy);
+    background: var(--gray-100);
+    margin: -.9rem -1rem .8rem;
+    padding: .4rem 1rem;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: .6rem 1.2rem;
+  }
+  .doc-field label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    margin-bottom: 1px;
+  }
+  .doc-field span {
+    display: block;
+    font-size: 13px;
+    color: var(--gray-800);
+    font-weight: 400;
+  }
+  .doc-field span.mono {
+    font-family: 'Courier New', monospace;
+    font-size: 12.5px;
+  }
+  .doc-desc {
+    background: var(--gray-100);
+    border-left: 3px solid var(--gold);
+    padding: .6rem .9rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: .6rem;
+  }
+  .trib-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem 1.5rem;
+  }
+  .trib-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    padding: .25rem 0;
+    border-bottom: 1px dotted var(--gray-200);
+  }
+  .trib-row:last-child { border-bottom: none; }
+  .trib-row .trib-label { color: var(--gray-500); font-size: 12.5px; }
+  .trib-row .trib-val { font-weight: 600; color: var(--navy); }
+  .total-bar {
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    padding: .7rem 1rem;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .total-bar .total-val { color: var(--gold-light); font-size: 15px; }
+
+  /* ── AVISO DIDÁTICO ─────────────────────────────────────────── */
+  .didactic-note {
+    background: var(--pending-bg);
+    border: 1px solid #d4b84a;
+    border-radius: var(--radius);
+    padding: .9rem 1.1rem;
+    font-size: 13px;
+    color: var(--pending);
+    display: flex;
+    gap: .7rem;
+    align-items: flex-start;
+    margin-top: 1rem;
+  }
+  .didactic-note svg { flex-shrink: 0; margin-top: 2px; }
+
+  /* ── QUESTÕES ───────────────────────────────────────────────── */
+  .question-block {
+    background: #fff;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    margin-bottom: 1.2rem;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .question-block.answered-correct { border-color: var(--correct); }
+  .question-block.answered-wrong   { border-color: var(--wrong); }
+
+  .q-header {
+    padding: .85rem 1.1rem .6rem;
+    background: var(--gray-100);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    gap: .7rem;
+    align-items: flex-start;
+  }
+  .q-num {
+    background: var(--navy);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .q-text {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--gray-800);
+    font-weight: 400;
+  }
+  .q-text strong { font-weight: 600; }
+
+  .q-body { padding: .8rem 1.1rem 1rem; }
+
+  /* Objetivas */
+  .options { list-style: none; display: flex; flex-direction: column; gap: .45rem; }
+  .options li label {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    padding: .55rem .8rem;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13.5px;
+    line-height: 1.45;
+    transition: background .15s, border-color .15s;
+    user-select: none;
+  }
+  .options li label:hover { background: var(--gray-100); border-color: var(--gold); }
+  .options li input[type="radio"] { margin-top: 2px; accent-color: var(--navy); flex-shrink: 0; }
+  .options li label.selected { border-color: var(--navy); background: #eef0f8; }
+  .options li label.correct  { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); font-weight: 600; }
+  .options li label.wrong    { border-color: var(--wrong); background: var(--wrong-bg); color: var(--wrong); }
+
+  .feedback {
+    display: none;
+    margin-top: .8rem;
+    padding: .65rem .9rem;
+    border-radius: var(--radius);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--correct-bg); color: var(--correct); border-left: 3px solid var(--correct); }
+  .feedback.wrong   { background: var(--wrong-bg);   color: var(--wrong);   border-left: 3px solid var(--wrong); }
+
+  /* Dissertativas */
+  .essay-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    margin-bottom: .5rem;
+    display: block;
+  }
+  textarea {
+    width: 100%;
+    min-height: 130px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: .7rem .9rem;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--gray-800);
+    resize: vertical;
+    transition: border-color .2s;
+    background: var(--cream);
+  }
+  textarea:focus { outline: none; border-color: var(--navy); background: #fff; }
+  .char-count { font-size: 11.5px; color: var(--gray-500); text-align: right; margin-top: .3rem; }
+
+  .gabarito-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin-top: .8rem;
+    background: none;
+    border: 1.5px solid var(--navy);
+    color: var(--navy);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: .4rem .8rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .gabarito-toggle:hover { background: var(--navy); color: #fff; }
+  .gabarito-box {
+    display: none;
+    margin-top: .7rem;
+    background: var(--navy);
+    color: #dde2f0;
+    border-radius: var(--radius);
+    padding: .9rem 1rem;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .gabarito-box.visible { display: block; }
+  .gabarito-box strong { color: var(--gold-light); }
+  .gabarito-box ul { padding-left: 1.3rem; margin-top: .4rem; }
+  .gabarito-box li { margin-bottom: .3rem; }
+
+  /* Botão verificar */
+  .btn-check {
+    display: block;
+    margin: 1.4rem auto 0;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: .75rem 2.2rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: .04em;
+    transition: background .15s, transform .1s;
+  }
+  .btn-check:hover { background: var(--navy-light); }
+  .btn-check:active { transform: scale(.97); }
+
+  /* Placar */
+  #placar {
+    display: none;
+    background: var(--navy);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 1.1rem 1.4rem;
+    text-align: center;
+    margin-top: 1.2rem;
+    font-size: 15px;
+  }
+  #placar strong { color: var(--gold-light); font-size: 1.3em; }
+  #placar p { margin-top: .3rem; font-size: 13px; color: rgba(255,255,255,.7); }
+
+  /* Footer */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,.5);
+    text-align: center;
+    font-size: 11.5px;
+    padding: 1rem;
+    letter-spacing: .04em;
+  }
+  footer strong { color: rgba(255,255,255,.75); }
+
+  @media (max-width: 560px) {
+    .trib-grid { grid-template-columns: 1fr; }
+    .doc-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Direito Tributário — Estudo de Caso</div>
+  <h1>Análise de <em>NFS-e</em>: ISS/ISSQN e<br>Documento Fiscal Eletrônico</h1>
+  <div class="header-meta">
+    <span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Atividade Prática
+    </span>
+    <span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      Ciências Contábeis — UFT Palmas
+    </span>
+    <span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Questões mistas · Autoavaliação parcial
+    </span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- CONTEXTO -->
+  <section>
+    <div class="section-title"><span class="num">CASO</span> Situação-Problema</div>
+    <div class="context-box">
+      <p><strong>Carlos Eduardo Fonseca</strong>, professor de uma universidade federal sediada em Tocantins, viajou a Porto Alegre (RS) para participar de atividades relacionadas a um projeto de pesquisa financiado por edital público. Durante a viagem, hospedou-se no <strong>Hotel Átreo</strong>, estabelecimento situado no Centro Histórico de Porto Alegre, gerido pela empresa <em>Atrio Hoteis S.A.</em> (CNPJ 80.732.928/0082-65).</p>
+      <p>Ao realizar o <em>check-out</em>, o professor recebeu a <strong>Nota Fiscal de Serviços Eletrônica (NFS-e)</strong> n.º 3845, emitida em 14/12/2025, referente a uma diária de hospedagem (check-in: 12/12/2025 · check-out: 13/12/2025). O professor reside em Palmas-TO, mas estava cadastrado com endereço temporário em <strong>Criciúma-SC</strong>.</p>
+      <p>Analise a NFS-e reproduzida abaixo e responda às questões propostas.</p>
+    </div>
+  </section>
+
+  <!-- DOCUMENTO -->
+  <section>
+    <div class="section-title"><span class="num">DOC</span> NFS-e n.º 3845 — Dados Principais</div>
+    <div class="doc-wrapper">
+      <div class="doc-header">
+        <div>
+          <strong>DANFSe v1.0</strong>&nbsp;&nbsp;·&nbsp;&nbsp;Prefeitura Municipal de Porto Alegre
+        </div>
+        <span class="doc-badge">NFS-e autêntica (dados anonimizados)</span>
+      </div>
+
+      <div class="doc-body">
+        <!-- Identificação -->
+        <div class="doc-section">
+          <div class="doc-section-title">Identificação do Documento</div>
+          <div class="doc-grid">
+            <div class="doc-field"><label>Número da NFS-e</label><span>3845</span></div>
+            <div class="doc-field"><label>Competência</label><span>14/12/2025</span></div>
+            <div class="doc-field"><label>Emissão (data/hora)</label><span>14/12/2025 · 04:10:03</span></div>
+            <div class="doc-field"><label>Chave de Acesso</label><span class="mono" style="font-size:11px;">4314902228073292800826500000000038…</span></div>
+          </div>
+        </div>
+
+        <!-- Emitente -->
+        <div class="doc-section">
+          <div class="doc-section-title">Prestador do Serviço (Emitente)</div>
+          <div class="doc-grid">
+            <div class="doc-field"><label>Nome Empresarial</label><span>Atrio Hoteis S.A.</span></div>
+            <div class="doc-field"><label>CNPJ</label><span class="mono">80.732.928/0082-65</span></div>
+            <div class="doc-field"><label>Inscrição Municipal</label><span class="mono">89110625</span></div>
+            <div class="doc-field"><label>Município</label><span>Porto Alegre – RS</span></div>
+            <div class="doc-field"><label>Endereço</label><span>Júlio de Castilhos, 516 · Centro Histórico</span></div>
+            <div class="doc-field"><label>Regime Tributário</label><span>Não optante pelo Simples Nacional</span></div>
+          </div>
+        </div>
+
+        <!-- Tomador -->
+        <div class="doc-section">
+          <div class="doc-section-title">Tomador do Serviço</div>
+          <div class="doc-grid">
+            <div class="doc-field"><label>Nome</label><span>Carlos Eduardo Fonseca</span></div>
+            <div class="doc-field"><label>CPF</label><span class="mono">045.678.321-09</span></div>
+            <div class="doc-field"><label>Município</label><span>Criciúma – SC</span></div>
+            <div class="doc-field"><label>CEP</label><span class="mono">88800-000</span></div>
+          </div>
+        </div>
+
+        <!-- Serviço -->
+        <div class="doc-section">
+          <div class="doc-section-title">Serviço Prestado</div>
+          <div class="doc-grid" style="margin-bottom:.7rem">
+            <div class="doc-field"><label>Cód. Tributação Nacional</label><span>090101</span></div>
+            <div class="doc-field"><label>Cód. Tributação Municipal</label><span>Hotéis</span></div>
+            <div class="doc-field"><label>Local da Prestação</label><span>Porto Alegre – RS</span></div>
+            <div class="doc-field"><label>País da Prestação</label><span>Brasil</span></div>
+          </div>
+          <div class="doc-desc">
+            <strong>Descrição:</strong> Serviço de hospedagem / Taxa de ISS — Hóspede: Carlos Eduardo Fonseca · N.º Folio: 121684 · Confirmação: 218444927 · UH: — · Check-in: 12/12/2025 · Check-out: 13/12/2025
+          </div>
+        </div>
+
+        <!-- Tributação -->
+        <div class="doc-section">
+          <div class="doc-section-title">Tributação Municipal (ISSQN)</div>
+          <div class="trib-grid">
+            <div>
+              <div class="trib-row"><span class="trib-label">Tributação do ISSQN</span><span class="trib-val">Operação tributável</span></div>
+              <div class="trib-row"><span class="trib-label">Valor do Serviço</span><span class="trib-val">R$ 202,08</span></div>
+              <div class="trib-row"><span class="trib-label">Base de Cálculo ISSQN</span><span class="trib-val">R$ 202,08</span></div>
+              <div class="trib-row"><span class="trib-label">Desconto Incondicionado</span><span class="trib-val">R$ 0,00</span></div>
+            </div>
+            <div>
+              <div class="trib-row"><span class="trib-label">Alíquota Aplicada</span><span class="trib-val">5,00%</span></div>
+              <div class="trib-row"><span class="trib-label">ISSQN Apurado</span><span class="trib-val">R$ 10,10</span></div>
+              <div class="trib-row"><span class="trib-label">Retenção do ISSQN</span><span class="trib-val">Não Retido</span></div>
+              <div class="trib-row"><span class="trib-label">Município de Incidência</span><span class="trib-val">Porto Alegre – RS</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tributos Federais -->
+        <div class="doc-section">
+          <div class="doc-section-title">Tributação Federal</div>
+          <div class="trib-grid">
+            <div>
+              <div class="trib-row"><span class="trib-label">IRRF</span><span class="trib-val">R$ 0,00</span></div>
+              <div class="trib-row"><span class="trib-label">PIS</span><span class="trib-val">R$ 0,00</span></div>
+              <div class="trib-row"><span class="trib-label">COFINS</span><span class="trib-val">R$ 0,00</span></div>
+            </div>
+            <div>
+              <div class="trib-row"><span class="trib-label">CSLL</span><span class="trib-val">R$ 0,00</span></div>
+              <div class="trib-row"><span class="trib-label">CP (Contribuição Previdenciária)</span><span class="trib-val">R$ 0,00</span></div>
+              <div class="trib-row"><span class="trib-label">Total Tributação Federal</span><span class="trib-val">R$ 0,00</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total -->
+        <div class="total-bar">
+          <span>VALOR TOTAL DA NFS-e</span>
+          <span class="total-val">R$ 202,08</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="didactic-note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span><strong>Nota metodológica:</strong> Este documento é uma reprodução didática de NFS-e real, com dados pessoais do tomador inteiramente substituídos por dados fictícios. Os campos fiscais (valores, alíquotas, competência, CNPJ do prestador) são autênticos e refletem um caso real de incidência do ISS.</span>
+    </div>
+  </section>
+
+  <!-- PARTE I — OBJETIVAS -->
+  <section>
+    <div class="section-title"><span class="num">I</span> Questões Objetivas</div>
+    <p style="font-size:13.5px;color:var(--gray-500);margin-bottom:1.2rem;">Selecione a alternativa correta em cada questão e, ao final, clique em <strong>Verificar Respostas</strong> para obter o resultado e o comentário de cada questão.</p>
+
+    <!-- Q1 -->
+    <div class="question-block" id="qblock-1">
+      <div class="q-header">
+        <span class="q-num">Q1</span>
+        <span class="q-text">Com base na NFS-e apresentada, qual é o <strong>sujeito ativo</strong> do ISS nesta operação?</span>
+      </div>
+      <div class="q-body">
+        <ul class="options" id="opts-1">
+          <li><label><input type="radio" name="q1" value="a"> a) A União Federal, pois o tributo integra o Sistema Tributário Nacional.</label></li>
+          <li><label><input type="radio" name="q1" value="b"> b) O Estado do Rio Grande do Sul, onde o serviço foi prestado.</label></li>
+          <li><label><input type="radio" name="q1" value="c"> c) O Município de Porto Alegre (RS), local da prestação do serviço.</label></li>
+          <li><label><input type="radio" name="q1" value="d"> d) O Município de Criciúma (SC), domicílio do tomador do serviço.</label></li>
+        </ul>
+        <div class="feedback" id="fb-1"></div>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-block" id="qblock-2">
+      <div class="q-header">
+        <span class="q-num">Q2</span>
+        <span class="q-text">A alíquota de <strong>5%</strong> registrada na NFS-e está em conformidade com os limites constitucionais e legais para o ISS? Assinale a alternativa correta.</span>
+      </div>
+      <div class="q-body">
+        <ul class="options" id="opts-2">
+          <li><label><input type="radio" name="q2" value="a"> a) Não está, pois a alíquota máxima do ISS é de 3%, conforme o CTN.</label></li>
+          <li><label><input type="radio" name="q2" value="b"> b) Não está, pois o ISS não pode incidir sobre serviços de hospedagem.</label></li>
+          <li><label><input type="radio" name="q2" value="c"> c) Está, pois 5% corresponde à alíquota máxima permitida pelo art. 8.º da LC 116/2003.</label></li>
+          <li><label><input type="radio" name="q2" value="d"> d) Está, mas apenas porque o prestador não é optante pelo Simples Nacional.</label></li>
+        </ul>
+        <div class="feedback" id="fb-2"></div>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-block" id="qblock-3">
+      <div class="q-header">
+        <span class="q-num">Q3</span>
+        <span class="q-text">O campo <em>"Retenção do ISSQN"</em> informa <strong>"Não Retido"</strong>. Isso significa que:</span>
+      </div>
+      <div class="q-body">
+        <ul class="options" id="opts-3">
+          <li><label><input type="radio" name="q3" value="a"> a) O ISS não é devido nesta operação, por se tratar de pessoa física.</label></li>
+          <li><label><input type="radio" name="q3" value="b"> b) O recolhimento do ISSQN é de responsabilidade do <strong>prestador</strong> (hotel), e não foi retido pelo tomador.</label></li>
+          <li><label><input type="radio" name="q3" value="c"> c) O ISS foi retido pelo tomador e já está incluído no valor total da nota.</label></li>
+          <li><label><input type="radio" name="q3" value="d"> d) O ISS será recolhido ao Município de Criciúma-SC, domicílio do tomador.</label></li>
+        </ul>
+        <div class="feedback" id="fb-3"></div>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question-block" id="qblock-4">
+      <div class="q-header">
+        <span class="q-num">Q4</span>
+        <span class="q-text">O <strong>fato gerador</strong> do ISS identificado nesta NFS-e é:</span>
+      </div>
+      <div class="q-body">
+        <ul class="options" id="opts-4">
+          <li><label><input type="radio" name="q4" value="a"> a) A transferência de propriedade de bem imóvel (quarto de hotel).</label></li>
+          <li><label><input type="radio" name="q4" value="b"> b) A prestação de serviço de hospedagem, constante da lista anexa à LC 116/2003 (item 9.01).</label></li>
+          <li><label><input type="radio" name="q4" value="c"> c) A circulação de mercadorias no território do Município de Porto Alegre.</label></li>
+          <li><label><input type="radio" name="q4" value="d"> d) A importação de serviços do exterior por pessoa jurídica estabelecida no Brasil.</label></li>
+        </ul>
+        <div class="feedback" id="fb-4"></div>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question-block" id="qblock-5">
+      <div class="q-header">
+        <span class="q-num">Q5</span>
+        <span class="q-text">A NFS-e (Nota Fiscal de Serviços Eletrônica) é o documento fiscal válido para a <strong>prestação de serviços sujeitos ao ISS</strong>. Qual das alternativas abaixo <strong>NÃO</strong> é informação obrigatória em uma NFS-e?</span>
+      </div>
+      <div class="q-body">
+        <ul class="options" id="opts-5">
+          <li><label><input type="radio" name="q5" value="a"> a) Identificação do prestador de serviços (CNPJ e inscrição municipal).</label></li>
+          <li><label><input type="radio" name="q5" value="b"> b) Código de Tributação Nacional do serviço prestado.</label></li>
+          <li><label><input type="radio" name="q5" value="c"> c) Alíquota e valor do ISSQN calculado.</label></li>
+          <li><label><input type="radio" name="q5" value="d"> d) Número do CPF e conta bancária do empregado que executou o serviço.</label></li>
+        </ul>
+        <div class="feedback" id="fb-5"></div>
+      </div>
+    </div>
+
+    <button class="btn-check" onclick="verificarObjetivas()">Verificar Respostas</button>
+    <div id="placar"></div>
+  </section>
+
+  <!-- PARTE II — DISSERTATIVAS -->
+  <section>
+    <div class="section-title"><span class="num">II</span> Questões Dissertativas</div>
+    <p style="font-size:13.5px;color:var(--gray-500);margin-bottom:1.2rem;">Elabore suas respostas com base na NFS-e apresentada e no conteúdo da disciplina. Após redigir, você pode consultar o gabarito orientativo clicando em <strong>Ver orientação de resposta</strong>.</p>
+
+    <!-- D1 -->
+    <div class="question-block" id="qblock-d1">
+      <div class="q-header">
+        <span class="q-num">D1</span>
+        <span class="q-text">O tomador do serviço (Carlos Eduardo Fonseca) está domiciliado fora do município onde o serviço foi prestado. Ainda assim, o ISSQN é devido ao <strong>Município de Porto Alegre</strong>. Explique o critério espacial adotado pela LC 116/2003 para determinar o município competente para exigir o ISS, e indique qual regra geral se aplica a serviços de hospedagem.</span>
+      </div>
+      <div class="q-body">
+        <label class="essay-label">Sua resposta</label>
+        <textarea id="r-d1" placeholder="Redija sua resposta aqui…" oninput="contarCaracteres('r-d1','cc-d1')"></textarea>
+        <div class="char-count" id="cc-d1">0 caracteres</div>
+        <button class="gabarito-toggle" onclick="toggleGabarito('g-d1', this)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Ver orientação de resposta
+        </button>
+        <div class="gabarito-box" id="g-d1">
+          <strong>Orientação de resposta:</strong>
+          <ul>
+            <li>A <strong>regra geral</strong> da LC 116/2003 (art. 3.º, caput) é que o ISS é devido no <strong>município do estabelecimento prestador</strong> — ou, na ausência deste, no domicílio do prestador.</li>
+            <li>Para serviços de <strong>hospedagem</strong> (item 9.01 da lista anexa), a própria LC 116/2003 não prevê exceção à regra geral: o serviço é executado fisicamente no estabelecimento do hotel, que está em Porto Alegre.</li>
+            <li>Portanto, o município competente é Porto Alegre-RS, independentemente de onde resida o tomador. O domicílio do tomador é irrelevante para a fixação da competência tributária ativa no ISS.</li>
+            <li>Reforça essa conclusão o STJ (REsp 1.060.210/SC): a regra do art. 3.º da LC 116/2003 prevalece sobre posições anteriores que adotavam o local da prestação de forma irrestrita para serviços contratados à distância.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- D2 -->
+    <div class="question-block" id="qblock-d2">
+      <div class="q-header">
+        <span class="q-num">D2</span>
+        <span class="q-text">A NFS-e indica que o ISS <strong>não foi retido</strong> na fonte. Considerando que o tomador é uma <strong>pessoa física</strong>, avalie: existe obrigação legal de retenção do ISSQN por parte do tomador neste caso? Fundamente sua resposta indicando a norma jurídica pertinente.</span>
+      </div>
+      <div class="q-body">
+        <label class="essay-label">Sua resposta</label>
+        <textarea id="r-d2" placeholder="Redija sua resposta aqui…" oninput="contarCaracteres('r-d2','cc-d2')"></textarea>
+        <div class="char-count" id="cc-d2">0 caracteres</div>
+        <button class="gabarito-toggle" onclick="toggleGabarito('g-d2', this)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Ver orientação de resposta
+        </button>
+        <div class="gabarito-box" id="g-d2">
+          <strong>Orientação de resposta:</strong>
+          <ul>
+            <li>A LC 116/2003, no art. 6.º, autoriza os municípios a atribuir ao <strong>tomador ou intermediário</strong> a responsabilidade pela retenção e recolhimento do ISS, mas apenas quando o tomador for <strong>pessoa jurídica</strong> ou equiparado.</li>
+            <li>Carlos Eduardo Fonseca é <strong>pessoa física</strong>. Em geral, a legislação municipal não impõe ao tomador pessoa física o dever de reter o ISS, salvo hipóteses muito específicas (como construtores civis pessoa física).</li>
+            <li>Portanto, a ausência de retenção é <strong>juridicamente correta</strong>: o dever de recolher o ISSQN recai sobre o hotel (prestador), que o fará diretamente ao Município de Porto Alegre.</li>
+            <li>O campo "Não Retido" na NFS-e confirma essa relação jurídica: o imposto está incluído no preço cobrado e será recolhido pelo prestador.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- D3 -->
+    <div class="question-block" id="qblock-d3">
+      <div class="q-header">
+        <span class="q-num">D3</span>
+        <span class="q-text">Analise a NFS-e como <strong>instrumento de controle fiscal</strong>. Identifique pelo menos <strong>quatro campos</strong> do documento que permitem à administração tributária municipal verificar a ocorrência do fato gerador do ISS, e explique a função de controle de cada um deles.</span>
+      </div>
+      <div class="q-body">
+        <label class="essay-label">Sua resposta</label>
+        <textarea id="r-d3" placeholder="Redija sua resposta aqui…" oninput="contarCaracteres('r-d3','cc-d3')"></textarea>
+        <div class="char-count" id="cc-d3">0 caracteres</div>
+        <button class="gabarito-toggle" onclick="toggleGabarito('g-d3', this)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Ver orientação de resposta
+        </button>
+        <div class="gabarito-box" id="g-d3">
+          <strong>Orientação de resposta — campos possíveis:</strong>
+          <ul>
+            <li><strong>Código de Tributação Nacional (090101):</strong> identifica o serviço prestado e confirma que está na lista da LC 116/2003, tornando a incidência do ISS válida.</li>
+            <li><strong>Local da Prestação (Porto Alegre-RS):</strong> permite ao fisco verificar a competência territorial e cruzar com o cadastro do prestador.</li>
+            <li><strong>Base de Cálculo e Alíquota:</strong> permitem recalcular o ISSQN apurado e detectar subdeclaração ou erros aritméticos.</li>
+            <li><strong>CNPJ e Inscrição Municipal do Prestador:</strong> vinculam o documento ao contribuinte cadastrado, permitindo cruzamento com declarações periódicas (DMS/DMSP).</li>
+            <li><strong>Chave de Acesso / QR Code:</strong> garante autenticidade e impede fraude documental; o fisco pode verificar se a NFS-e foi devidamente autorizada pelo sistema municipal.</li>
+            <li><strong>Competência da NFS-e (14/12/2025):</strong> determina o período de apuração em que o ISSQN deve ser recolhido, possibilitando verificação de atraso.</li>
+            <li><strong>Campo "Retenção do ISSQN":</strong> indica quem é o sujeito passivo responsável pelo recolhimento, orientando a fiscalização sobre onde buscar o imposto.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</div><!-- /container -->
+
+<footer>
+  Material didático elaborado para uso na disciplina de <strong>Direito Tributário</strong> — Ciências Contábeis · UFT Palmas.
+  Dados pessoais do tomador de serviço são <strong>inteiramente fictícios</strong>. Os campos fiscais reproduzem caso real anonimizado.
+</footer>
+
+<script>
+  const gabarito = {
+    q1: { correta: 'c', comentario: '<strong>Correto: alternativa C.</strong> O ISS é um tributo de competência municipal (CF/88, art. 156, III). O sujeito ativo é sempre o <em>município</em> onde o serviço é prestado ou onde está estabelecido o prestador, conforme a LC 116/2003. No caso, o hotel está em Porto Alegre, logo é o Município de Porto Alegre o credor do tributo.' },
+    q2: { correta: 'c', comentario: '<strong>Correto: alternativa C.</strong> O art. 8.º da LC 116/2003 fixa a alíquota máxima do ISS em <strong>5%</strong>, e a alíquota mínima de 2% decorre do art. 156, §3.º, I da CF/88 c/c LC 157/2016. A alíquota de 5% aplicada pelo Município de Porto Alegre para serviços de hospedagem está exatamente no limite máximo permitido.' },
+    q3: { correta: 'b', comentario: '<strong>Correto: alternativa B.</strong> "Não Retido" significa que o <strong>tomador</strong> não efetuou a retenção do ISS. Isso é esperado quando o tomador é pessoa física, pois a obrigação de recolher o imposto recai sobre o <strong>prestador</strong> (hotel). O ISS está embutido no preço da diária (R$ 202,08) e será recolhido pelo hotel diretamente ao Município de Porto Alegre.' },
+    q4: { correta: 'b', comentario: '<strong>Correto: alternativa B.</strong> O fato gerador do ISS é a <strong>prestação de serviço</strong> constante da lista anexa à LC 116/2003 (art. 1.º). Hospedagem está no item 9.01 da lista. O código 090101 da NFS-e confirma isso. As demais alternativas descrevem fatos geradores de outros tributos: ITBI (letra A), ICMS (letra C) e ISS sobre importação de serviços (letra D, que aqui não se aplica).' },
+    q5: { correta: 'd', comentario: '<strong>Correto: alternativa D.</strong> A NFS-e identifica o <em>prestador</em> e o <em>tomador</em> do serviço, o código do serviço, a alíquota e o valor do imposto — mas nunca os dados pessoais de empregados do prestador. O CPF e conta bancária de funcionários são informações trabalhistas/previdenciárias, alheias à nota fiscal de serviço.' }
+  };
+
+  function verificarObjetivas() {
+    let acertos = 0;
+    const total = Object.keys(gabarito).length;
+    let algumaSemResposta = false;
+
+    Object.keys(gabarito).forEach(q => {
+      const sel = document.querySelector(`input[name="${q}"]:checked`);
+      const block = document.getElementById(`qblock-${q.replace('q','')}`);
+      const fb = document.getElementById(`fb-${q.replace('q','')}`);
+      const opts = document.querySelectorAll(`#opts-${q.replace('q','')} label`);
+
+      if (!sel) { algumaSemResposta = true; return; }
+
+      const correta = gabarito[q].correta;
+      const escolha = sel.value;
+
+      opts.forEach(lbl => {
+        const radio = lbl.querySelector('input');
+        lbl.classList.remove('correct','wrong','selected');
+        if (radio.value === correta) lbl.classList.add('correct');
+        else if (radio.value === escolha && escolha !== correta) lbl.classList.add('wrong');
+        radio.disabled = true;
+      });
+
+      if (escolha === correta) {
+        acertos++;
+        block.classList.add('answered-correct');
+        fb.className = 'feedback show correct';
+      } else {
+        block.classList.add('answered-wrong');
+        fb.className = 'feedback show wrong';
+      }
+      fb.innerHTML = gabarito[q].comentario;
+    });
+
+    if (algumaSemResposta) {
+      alert('Responda todas as questões objetivas antes de verificar.');
+      return;
+    }
+
+    const placar = document.getElementById('placar');
+    placar.style.display = 'block';
+    const pct = Math.round((acertos/total)*100);
+    placar.innerHTML = `
+      <strong>${acertos} de ${total}</strong> questões corretas (${pct}%)
+      <p>${pct>=80 ? '✓ Excelente desempenho nas questões objetivas!' : pct>=60 ? '→ Revise os comentários das questões erradas.' : '→ Releia o conteúdo sobre ISS/ISSQN e tente novamente.'}</p>
+    `;
+    placar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function toggleGabarito(id, btn) {
+    const box = document.getElementById(id);
+    box.classList.toggle('visible');
+    btn.innerHTML = box.classList.contains('visible')
+      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Fechar orientação'
+      : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Ver orientação de resposta';
+  }
+
+  function contarCaracteres(textareaId, counterId) {
+    const len = document.getElementById(textareaId).value.length;
+    document.getElementById(counterId).textContent = len + ' caracteres';
+  }
+</script>
+</body>
+</html>
